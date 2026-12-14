@@ -38,7 +38,7 @@ jobs:
       - name: Create merged flash image
         run: |
           source "$IDF_PATH/export.sh"
-          idf.py merge-bin -o build/merged-flash.bin
+          idf.py merge-bin -o merged-flash.bin
 
       - name: Collect firmware files
         run: |
