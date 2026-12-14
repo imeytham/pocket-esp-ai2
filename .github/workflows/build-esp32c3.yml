@@ -1,0 +1,59 @@
+name: Build ESP32-C3 SuperMini Persian firmware
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'source/xiaozhi-esp32/**'
+      - '.github/workflows/build-esp32c3.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:v6.0.2
+    defaults:
+      run:
+        shell: bash
+        working-directory: source/xiaozhi-esp32
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Check ESP-IDF environment
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py --version
+
+      - name: Configure ESP32-C3 target
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py set-target esp32c3
+
+      - name: Build firmware
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py build
+
+      - name: Create merged flash image
+        run: |
+          source "$IDF_PATH/export.sh"
+          idf.py merge-bin -o build/merged-flash.bin
+
+      - name: Collect firmware files
+        run: |
+          mkdir -p ../../firmware-output
+          cp build/xiaozhi.bin ../../firmware-output/
+          cp build/bootloader/bootloader.bin ../../firmware-output/
+          cp build/partition_table/partition-table.bin ../../firmware-output/
+          cp build/merged-flash.bin ../../firmware-output/
+          cp build/flasher_args.json ../../firmware-output/ || true
+          cp sdkconfig.defaults.esp32c3 ../../firmware-output/
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-c3-supermini-4mb-persian-max9814-firmware
+          path: firmware-output/
+          if-no-files-found: error
+          retention-days: 14
