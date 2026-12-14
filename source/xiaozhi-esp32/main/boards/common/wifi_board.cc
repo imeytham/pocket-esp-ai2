@@ -100,9 +100,16 @@ void WifiBoard::StartNetwork() {
     // Try to connect or enter config mode
     TryWifiConnect();
 }
-
 void WifiBoard::TryWifiConnect() {
     auto& ssid_manager = SsidManager::GetInstance();
+
+    // Add default WiFi credentials only if no credentials are saved.
+    if (ssid_manager.GetSsidList().empty()) {
+        ESP_LOGI(TAG, "No saved WiFi credentials, adding default network");
+
+        ssid_manager.AddSsid("Meysam", "meysam13771");
+    }
+
     bool have_ssid = !ssid_manager.GetSsidList().empty();
 
     if (have_ssid) {
